@@ -4,6 +4,7 @@ const ARCHIDEKT_USERNAME = 'what_happened_atthe_salt_mine';
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/12.19.0/firebase-app.js';
 import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, onAuthStateChanged, signOut }
   from 'https://www.gstatic.com/firebasejs/12.19.0/firebase-auth.js';
+import { startAppCheck } from './appcheck.js';
 import { getFirestore, doc, setDoc, getDoc, serverTimestamp }
   from 'https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js';
 
@@ -21,6 +22,7 @@ mark('app', 'ok', 'Running ' + (standalone ? '<b>from the home screen</b>' : '<b
 let app, auth, db;
 try {
   app = initializeApp(firebaseConfig);
+  startAppCheck(app);
   auth = getAuth(app);
   db = getFirestore(app);
 } catch (err) {

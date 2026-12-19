@@ -1,5 +1,6 @@
 // Help screens (Phase 6): the privacy note, and how to put the app on a home screen (for friends you invite).
 import { S, H } from './state.js';
+import { appCheckOn } from './appcheck.js';
 import { esc } from './util.js';
 import { SUPPORT_URL, APP_VERSION, FEEDBACK_URL, FEEDBACK_VERSION_ENTRY, FEEDBACK_DEVICE_ENTRY } from './config.js';
 
@@ -17,7 +18,8 @@ export function viewPrivacy() {
     '<li><b>Your decks and settings</b> are only yours. When you accept a game and tag your deck, the others in that game see the deck\u2019s name and commander.</li>' +
     '<li><b>Playgroups</b> are seen by their members. Joining one shares your profile with them.</li>' +
     '<li><b>Joey</b>, who runs the app, can see a shared game\u2019s edit history and lock it, but only for games he played in.</li><li><b>The app\u2019s owner</b> can see account emails and game records to run and support the app.</li></ul>' +
-    '<h2>Other services</h2><p>Decks come from Archidekt (only public decks, through a small helper Joey runs), and card names and art from Scryfall.</p>' +
+    '<h2>Other services</h2><p>Decks come from Archidekt (only public decks, through a small helper Joey runs), and card names and art from Scryfall.' +
+    (appCheckOn ? ' To keep the database safe from other sites, Google reCAPTCHA checks that requests come from this app. This site is protected by reCAPTCHA and the Google <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Privacy Policy</a> and <a href="https://policies.google.com/terms" target="_blank" rel="noopener">Terms of Service</a> apply.' : '') + '</p>' +
     '<h2>Removing your data</h2><p>Settings > About and account > <b>Delete my account</b> erases your profile, friend code, decks, settings and the games only you played, and takes you out of everything else. Games you played with others stay in their records, with your seat as a typed-in name. This can\u2019t be undone.</p>' +
     '<p>Joey keeps private weekly backups of the app\u2019s data in case something goes wrong. After you delete your account, your data stays in those backups for up to about 3 months, until they\u2019re cleared out. They\u2019re never shared or used for anything else.</p>' +
     '<p class="muted"><small>The Salt Mine is unofficial Fan Content permitted under the Fan Content Policy. Not approved/endorsed by Wizards. Portions of the materials used are property of Wizards of the Coast. \u00a9Wizards of the Coast LLC.</small></p></div>';

@@ -1,6 +1,7 @@
 // Everything that talks to Firebase: sign-in, your profile and friend code, settings, decks, games, events and the game in progress.
 // Firestore keeps a copy on the device, so all of this works offline and syncs when you're back online.
 import { firebaseConfig, OWNER_UID, OWNER_CODE } from './config.js';
+import { startAppCheck } from './appcheck.js';
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/12.19.0/firebase-app.js';
 import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, onAuthStateChanged, signOut as fbSignOut,
   deleteUser, reauthenticateWithPopup }
@@ -10,6 +11,7 @@ import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager
   from 'https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js';
 
 const app = initializeApp(firebaseConfig);
+startAppCheck(app);
 export const auth = getAuth(app);
 let db;
 try { db = initializeFirestore(app, { localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }) }); }

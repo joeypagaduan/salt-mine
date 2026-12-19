@@ -525,3 +525,6 @@ details.collapse > summary { color: var(--ink); margin-top: 22px; }
 details.collapse > summary h2 { margin: 0; }
 details summary { cursor: pointer; font-weight: 600; padding: 8px 0; color: var(--accent); }
 @media (prefers-reduced-motion: no-preference) { .btn, .seg button { transition: transform .08s; } .btn:active, .seg button:active, .counter button:active { transform: scale(.97); } }
+
+/* App Check: the reCAPTCHA badge would cover the life counter; the sign-in screen and Privacy page carry Google's notice instead */
+.grecaptcha-badge { visibility: hidden !important; }

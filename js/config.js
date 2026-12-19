@@ -28,4 +28,8 @@ export const RELAY_URL = 'https://script.google.com/macros/s/AKfycbwxX5YIHO9eDKR
 export const OWNER_UID = 'NiZxyuiR2Dc1hQDOVCyXBGS2ax23';
 export const OWNER_CODE = 'joey-220';
 
+// App Check (reCAPTCHA Enterprise): the site key from Google Cloud console > Security > reCAPTCHA (a "Website"
+// key with joeypagaduan.github.io as a domain). Empty = App Check off. KEEP it on every release.
+export const APPCHECK_SITE_KEY = '';
+
 export const FIREBASE_SDK = 'https://www.gstatic.com/firebasejs/12.19.0/';

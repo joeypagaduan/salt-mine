@@ -1,6 +1,7 @@
 // The Salt Mine (2.0, the Firebase rebuild): the app shell and the Phase 1 screens (sign-in, profile, settings, decks).
 // Game screens live in gameui.js, game logic in game.js.
 import { APP_VERSION } from './config.js';
+import { appCheckOn } from './appcheck.js';
 import { esc, store, toast, seg, manaGradient, normalizeColors, PRESETS, themeColors, applyTheme, schemeSwatch } from './util.js';
 import * as D from './data.js';
 import { keepAwake } from './wake.js';
@@ -220,7 +221,8 @@ function viewSignIn() {
   return '<div class="loading splash"><img class="logo-big" src="' + LOGO + '" alt=""><h1>The Salt Mine</h1><p class="byline">Track your Magic games, synced across your devices.</p>' +
     '<button class="btn primary big" style="max-width:340px;margin:22px auto 0" data-act="signin">Sign in with Google</button>' +
     (e ? '<p class="muted" style="margin-top:14px">Sign-in didn\u2019t finish: ' + esc(e.code || e.message || e) + '</p>' : '') +
-    '<p class="muted" style="margin-top:18px"><small>Your games are private to you unless you play them with friends in a playgroup. <button class="link" data-act="privacy">Privacy</button></small></p></div>';
+    '<p class="muted" style="margin-top:18px"><small>Your games are private to you unless you play them with friends in a playgroup. <button class="link" data-act="privacy">Privacy</button></small></p>' +
+    (appCheckOn ? '<p class="muted recaptcha-note"><small>This site is protected by reCAPTCHA and the Google <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Privacy Policy</a> and <a href="https://policies.google.com/terms" target="_blank" rel="noopener">Terms of Service</a> apply.</small></p>' : '') + '</div>';
 }
 function viewNoConn() {
   const e = S.profileError;
