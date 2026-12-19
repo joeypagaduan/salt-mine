@@ -7,7 +7,7 @@ The next version of The Salt Mine, a Magic: The Gathering game tracker and life 
 - Live: https://joeypagaduan.github.io/salt-mine/
 - Setup check (troubleshooting): https://joeypagaduan.github.io/salt-mine/check.html
 - Games: one record per game in the `games` collection, readable only by the accounts listed in it. Each edit keeps the previous version in the game's history, and Delete hides a game rather than erasing it.
-- Sign-in and data: Firebase (Authentication and Firestore, with an offline copy on each device). The config in `js/config.js` isn't secret; the database rules in `firestore.rules` decide who can read what, and must be pasted into the Firebase console whenever they change.
+- Sign-in and data: Firebase (Authentication and Firestore, with an offline copy on each device). The config in `js/config.js` isn't secret; the database rules in `firestore.rules` decide who can read what, and must be pasted into the Firebase console whenever they change. Before pasting, run the rules tests: `cd tests/rules && npm install && npm test` (needs Java 11+ for the Firestore emulator). They replay the app's real reads and writes, which must be allowed, plus attack cases, which must be denied.
 - Archidekt decks: through a small Apps Script relay (code lives outside this repo).
 - Works offline: `sw.js` keeps the app's files on the device.
 - The classic Salt Mine (Apps Script) is separate and unaffected.

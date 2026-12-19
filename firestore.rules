@@ -10,6 +10,8 @@ service cloud.firestore {
     function isMemberOf(g) { return signedIn() && request.auth.uid in g.members; }
     function isAdminOf(g) { return signedIn() && request.auth.uid in g.admins; }
     function ownerOf(g) { return g.get('owner', g.createdBy); }
+    // a profile photo: empty, or an https link of sane length (it's shown to everyone in your playgroups)
+    function photoOk(d) { return d.get('photo', '') is string && d.get('photo', '').size() <= 2048 && (d.get('photo', '') == '' || d.get('photo', '').matches('^https://.*')); }
 
     // Your private data: settings, decks, events and the game in progress. Only you can read or write it.
     match /users/{uid}/{document=**} {
@@ -18,8 +20,11 @@ service cloud.firestore {
 
     // Friend codes: first come, first served, and permanent. "joey-220" is reserved for the app's owner.
     match /codes/{code} {
-      allow read: if signedIn();
+      // look up one code at a time; nobody can list every code
+      allow get: if signedIn();
+      allow list: if false;
       allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['uid', 'createdAt'])
         && request.resource.data.uid == request.auth.uid
         && code.matches('^[a-z][a-z0-9]{1,15}-[0-9]{3,4}$')
         && (code != 'joey-220' || isAppOwner());
@@ -30,15 +35,19 @@ service cloud.firestore {
 
     // Public profile: just your display name, friend code and photo, so friends can find you.
     match /profiles/{uid} {
-      allow read: if signedIn();
+      // open one profile at a time; nobody can list every profile
+      allow get: if signedIn();
+      allow list: if false;
       allow create: if me(uid)
         && request.resource.data.keys().hasOnly(['name', 'code', 'photo', 'createdAt'])
         && request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 40
+        && photoOk(request.resource.data)
         && getAfter(/databases/$(database)/documents/codes/$(request.resource.data.code)).data.uid == uid;
       allow update: if me(uid)
         && request.resource.data.code == resource.data.code
         && request.resource.data.keys().hasOnly(['name', 'code', 'photo', 'createdAt'])
-        && request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 40;
+        && request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 40
+        && photoOk(request.resource.data);
       allow delete: if me(uid) && !isAppOwner();
     }
 
@@ -103,6 +112,7 @@ service cloud.firestore {
         // erasing a game only you played (when deleting your account) takes its history with it
         allow list, delete: if signedIn() && gameDoc(gameId).createdBy == request.auth.uid && gameDoc(gameId).players == [request.auth.uid];
         allow create: if signedIn() && request.auth.uid in gameDoc(gameId).players
+          && request.resource.data.keys().hasOnly(['savedAt', 'savedBy', 'why', 'data'])
           && request.resource.data.savedBy == request.auth.uid;
         allow update: if false;
       }
@@ -141,6 +151,10 @@ service cloud.firestore {
         allow create: if me(uid)
           && request.resource.data.keys().hasOnly(['uid', 'name', 'code', 'photo', 'token', 'at'])
           && request.resource.data.uid == uid
+          // the name, code and photo admins see must be the requester's real profile (no posing as someone else)
+          && request.resource.data.name == getAfter(/databases/$(database)/documents/profiles/$(uid)).data.name
+          && request.resource.data.code == getAfter(/databases/$(database)/documents/profiles/$(uid)).data.code
+          && request.resource.data.get('photo', '') == getAfter(/databases/$(database)/documents/profiles/$(uid)).data.get('photo', '')
           && request.resource.data.token is string
           && exists(/databases/$(database)/documents/invites/$(request.resource.data.token))
           && get(/databases/$(database)/documents/invites/$(request.resource.data.token)).data.gid == gid
