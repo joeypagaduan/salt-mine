@@ -1,6 +1,6 @@
 // Keeps The Salt Mine's own files on the device so it opens without a connection.
 // Your data is handled separately by Firebase's offline copy.
-const CACHE = 'smb-2.0.5';
+const CACHE = 'smb-2.0.6';
 // Commander art, kept across app updates so the life counter still shows it with no connection
 const ART = 'smb-art', ART_MAX = 150;
 const SHELL = ['./', 'index.html', 'css/app.css', 'css/beta.css', 'js/app.js', 'js/util.js', 'js/data.js', 'js/archidekt.js', 'js/config.js',

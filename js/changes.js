@@ -5,6 +5,9 @@ import { APP_VERSION } from './config.js';
 import { hasFeedback } from './help.js';
 
 export const VERSIONS = [
+  { v: '2.0.6', title: 'Share the app', items: [
+    ['Added', 'Settings > Share the app: send the link by text, email or your device\u2019s share menu, or copy it.'],
+    ['Added', 'A QR code for the app, to scan in person. Tap it to fill the screen so it scans from across the table.']] },
   { v: '2.0.5', title: 'Commander damage first, a low-life warning and art that works offline', items: [
     ['Changed', 'In Commander, tapping a player opens their commander damage on its own, big and easy to tap. Counters, tax, monarch and initiative, emblems and Mark as out are under More.'],
     ['Added', 'A player\u2019s section pulses red when they\u2019re at a quarter of the starting life or less: 10 in Commander, 5 in a 20-life game. It stays still if your device is set to reduce motion.'],

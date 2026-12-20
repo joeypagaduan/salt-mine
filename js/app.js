@@ -360,6 +360,7 @@ const SET_SECS = [
   { id: 'formats', title: 'Formats', sub: 'What you can pick besides Commander', icon: 'grid' },
   { id: 'data', title: 'Data', sub: 'Import from classic, commander list', icon: 'db' },
   { id: 'whatsnew', title: 'What\u2019s new', sub: 'Version ' + APP_VERSION, icon: 'star' },
+  { id: 'share', title: 'Share the app', sub: 'Text, email or a QR code to scan', icon: 'share' },
   { id: 'about', title: 'About and account', short: 'Account', sub: 'Privacy, feedback, sign out, delete account', icon: 'info' }
 ];
 const SICON = {
@@ -373,9 +374,24 @@ const SICON = {
   info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><circle cx="12" cy="7.5" r=".6"/>',
   coffee: '<path d="M4 9h13v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V9z"/><path d="M17 11h1.5a2.5 2.5 0 0 1 0 5H17"/><path d="M8 3v3M12 3v3"/>',
   phone: '<rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/>',
+  share: '<circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4"/>',
+  mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 6.5l8.5 6 8.5-6"/>',
+  link: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
+  qr: '<rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><path d="M14 14h2v2h-2zM18 18h2v2h-2zM14 18h2M18 14h2"/>',
   chat: '<path d="M4 5h16v11H9l-5 4V5z"/><path d="M8 9h8M8 12h5"/>'
 };
 const sIcon = k => '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + (SICON[k] || '') + '</svg>';
+// The app's own address, for Share the app (wherever it's opened from, without any ?join= or other extras)
+const APP_LINK = location.origin + location.pathname.replace(/index\.html$/, '');
+const APP_SHARE_TEXT = 'Track your Magic games and life totals with The Salt Mine: ' + APP_LINK;
+/** The QR code over the whole screen, white and as big as fits, so it scans from across a table. Tap anywhere to close. */
+function showAppQr() {
+  const old = document.getElementById('appqr'); if (old) old.remove();
+  const el = document.createElement('div'); el.id = 'appqr'; el.className = 'qrfull'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'QR code for The Salt Mine');
+  el.innerHTML = '<div class="qrbox">' + GR.qrSvg(APP_LINK, 'QR code for The Salt Mine') + '</div><p><b>The Salt Mine</b><br>Scan with a phone camera</p><button class="btn">Close</button>';
+  el.addEventListener('click', () => el.remove());
+  document.body.appendChild(el);
+}
 const wide = () => window.matchMedia('(min-width: 760px)').matches;
 const setRow = (act, id, icon, title, sub, on) => '<button class="setrow' + (on ? ' on' : '') + '" data-act="' + act + '"' + (id ? ' data-id="' + id + '"' : '') + (on ? ' aria-current="true"' : '') + '>' +
   '<span class="ic">' + sIcon(icon) + '</span><span class="txt"><b>' + title + '</b><small>' + sub + '</small></span><span class="chev" aria-hidden="true">\u203a</span></button>';
@@ -448,6 +464,17 @@ function setSectionHtml(sec) {
     h += G.settingsGameHtml(sec);
   } else if (sec === 'whatsnew') {
     h += CH.whatsNewHtml();
+  } else if (sec === 'share') {
+    // Share the app (2.0.6): the link through the device's share menu, a text or an email, or a QR code to scan in person
+    h += '<div class="panel invite appshare"><button class="qr" data-act="appqr" aria-label="Show the QR code full screen">' + GR.qrSvg(APP_LINK, 'QR code for The Salt Mine') + '</button>' +
+      '<p class="muted" style="margin:8px 0 0;text-align:center"><small>Scan with a phone camera to open The Salt Mine. Tap the code to make it bigger.</small></p>' +
+      '<p style="margin:6px 0 0;text-align:center;word-break:break-all"><b>' + esc(APP_LINK) + '</b></p></div>' +
+      '<div class="setlinks">' +
+      (navigator.share ? setRow('appshare', '', 'share', 'Share', 'Messages, email or another app') : '') +
+      setRow('appqr', '', 'qr', 'Show the QR code full screen', 'For someone across the table') +
+      '<a class="setrow" href="sms:?&body=' + encodeURIComponent(APP_SHARE_TEXT) + '"><span class="ic">' + sIcon('chat') + '</span><span class="txt"><b>Text message</b><small>Opens Messages with the link</small></span><span class="chev" aria-hidden="true">\u203a</span></a>' +
+      '<a class="setrow" href="mailto:?subject=' + encodeURIComponent('The Salt Mine') + '&body=' + encodeURIComponent(APP_SHARE_TEXT) + '"><span class="ic">' + sIcon('mail') + '</span><span class="txt"><b>Email</b><small>Opens your email with the link</small></span><span class="chev" aria-hidden="true">\u203a</span></a>' +
+      setRow('appcopy', '', 'link', 'Copy link', 'To paste anywhere') + '</div>';
   } else if (sec === 'about') {
     h += '<div class="panel"><p style="margin:0">The Salt Mine, version ' + esc(APP_VERSION) + '</p>' +
       (S.newVersion ? '<p style="margin:6px 0 0"><b>Version ' + esc(S.newVersion) + ' is ready.</b> <button class="link" data-act="doupdate">Update now</button></p>' : '') +
@@ -558,6 +585,13 @@ app.addEventListener('click', async e => {
     case 'navback': return goBack();
     case 'changelog': return go('changelog');
     case 'support': return HP.openSupport();
+    case 'appqr': return showAppQr();
+    case 'appshare':
+      if (navigator.share) { navigator.share({ title: 'The Salt Mine', text: APP_SHARE_TEXT }).catch(() => {}); return; }
+      // falls through to copying when there's no share menu
+    case 'appcopy':
+      try { await navigator.clipboard.writeText(APP_LINK); toast('Link copied'); } catch (e) { window.prompt('The Salt Mine:', APP_LINK); }
+      return;
     case 'feedback': return HP.openFeedback();
     case 'home': case 'decks': case 'settings': S.form = null; S.sheetDeck = null; return go(act);
     case 'refresh': return doRefresh();

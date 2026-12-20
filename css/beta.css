@@ -192,3 +192,12 @@ ul.dellist { padding-left: 20px; line-height: 1.5; } ul.dellist li { margin-bott
   background: var(--ink); color: var(--bg); padding: 8px 16px; border-radius: 999px; font-size: 14px; font-weight: 600;
   box-shadow: 0 4px 16px rgba(0,0,0,.18); white-space: nowrap; max-width: calc(100vw - 24px); overflow: hidden; text-overflow: ellipsis; pointer-events: none; }
 body[data-view="playing"] #rzbanner { display: none; }
+/* Share the app (2.0.6) */
+a.setrow { text-decoration: none; box-sizing: border-box; }
+.appshare .qr { display: block; width: min(260px, 75%); padding: 0; border: 0; background: none; cursor: zoom-in; }
+.qrfull { position: fixed; inset: 0; z-index: 200; background: #fff; color: #111; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
+  padding: calc(16px + env(safe-area-inset-top, 0)) 16px calc(16px + env(safe-area-inset-bottom, 0)); text-align: center; }
+.qrfull .qrbox { width: min(88vw, 72vh); }
+.qrfull .qrbox svg { display: block; width: 100%; height: auto; }
+.qrfull p { margin: 0; font-size: 18px; line-height: 1.35; }
+.qrfull .btn { width: auto; min-width: 140px; }

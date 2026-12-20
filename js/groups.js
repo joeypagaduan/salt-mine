@@ -191,12 +191,12 @@ export function viewGroup() {
     '<p class="muted" style="margin-top:14px"><small><b>Link games</b> sends your games where you typed someone\u2019s name to their account, for them to accept.</small></p>';
   return h;
 }
-function qrSvg(text) {
+export function qrSvg(text, label) {
   const q = qrcode(0, 'M'); q.addData(text); q.make();
   const n = q.getModuleCount(), pad = 3, size = n + pad * 2;
   let path = '';
   for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) path += 'M' + (c + pad) + ' ' + (r + pad) + 'h1v1h-1z';
-  return '<svg viewBox="0 0 ' + size + ' ' + size + '" role="img" aria-label="QR code for the invite link" shape-rendering="crispEdges"><rect width="' + size + '" height="' + size + '" fill="#fff"/><path d="' + path + '" fill="#000"/></svg>';
+  return '<svg viewBox="0 0 ' + size + ' ' + size + '" role="img" aria-label="' + esc(label || 'QR code for the invite link') + '" shape-rendering="crispEdges"><rect width="' + size + '" height="' + size + '" fill="#fff"/><path d="' + path + '" fill="#000"/></svg>';
 }
 
 export function viewJoin() {
