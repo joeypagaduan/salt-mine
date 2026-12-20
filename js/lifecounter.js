@@ -11,7 +11,26 @@ import {
 
 const app = document.getElementById('app');
 const PANEL_COLORS = [['blue', '#2F6FD0'], ['green', '#2E9658'], ['red', '#CF4336'], ['purple', '#7C55C4'], ['orange', '#DF862B'], ['teal', '#1C9E9E']];
-function artUrl(name) { return 'https://api.scryfall.com/cards/named?exact=' + encodeURIComponent(name) + '&format=image&version=art_crop'; }
+function artSrc(name) { return 'https://api.scryfall.com/cards/named?exact=' + encodeURIComponent(name) + '&format=image&version=art_crop'; }
+// Art fetched again by Reload commander art, kept in memory so a picture that failed once shows once it arrives
+const ART = {};
+function artUrl(name) { return ART[name] || artSrc(name); }
+async function lcReloadArt() {
+  const L = S.draft.life, names = [];
+  L.seats.forEach(k => { const i = lcInfo(k); [i.c1, i.c2].forEach(c => { if (c && names.indexOf(c) === -1) names.push(c); }); });
+  if (!names.length) return toast('No commander art to load.');
+  toast('Loading commander art\u2026');
+  let bad = 0;
+  await Promise.all(names.map(async n => {
+    try {
+      const r = await fetch(artSrc(n), { mode: 'cors', cache: 'reload' });
+      if (!r.ok) throw new Error(r.status);
+      ART[n] = URL.createObjectURL(await r.blob());
+    } catch (e) { bad++; }
+  }));
+  if (S.view === 'playing') H.render();
+  toast(!bad ? 'Commander art loaded.' : bad === names.length ? 'Couldn\u2019t load the art. Check the connection and try again.' : 'Loaded some of the art. ' + bad + ' couldn\u2019t load, try again in a moment.');
+}
 function mmss(ms) { const s = Math.max(0, Math.floor(ms / 1000)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
 function poisonMax(d) { const t = teamSize(d); return t === 2 ? 15 : t === 3 ? 20 : 10; }
 
@@ -896,7 +915,7 @@ function lcHtml() {
     const cmd = isCmd();
     const imgs = cmd ? [info.c1, info.c2].filter(Boolean).map(c => '<span class="artimg" style="background-image:url(\'' + artUrl(c) + '\')"></span>').join('') : '';
     return '<div class="lp' + (cmd ? '' : ' plain') + '" data-k="' + k + '" style="grid-area:' + pos + ';background:' + (cmd ? manaGradient(info.colors, '135deg') : panelBg(k)) + '">' +
-      '<div class="lpi" data-rot="' + LC_ROT[pos] + '"><div class="art">' + imgs + '</div><div class="shade"></div><div class="lglow"></div>' +
+      '<div class="lpi" data-rot="' + LC_ROT[pos] + '"><div class="art">' + imgs + '</div><div class="shade"></div><div class="lowpulse"></div><div class="lglow"></div>' +
       '<div class="zone minus" data-hold="' + k + '|life|-1"></div><div class="zone plus" data-hold="' + k + '|life|1"></div>' +
       '<span class="sign m">−</span><span class="sign p">+</span>' +
       '<div class="lband" data-tband="' + k + '"></div>' +
@@ -1085,6 +1104,7 @@ function lcUpdate() {
     if (!panel) return;
     panel.classList.toggle('active', L.active === k && !L.over);
     panel.classList.toggle('out', !!P.out);
+    panel.classList.toggle('low', !P.out && !L.over && P.life <= Math.floor(L.start / 4)); // 10 at 40 life, 5 at 20
     panel.classList.toggle('hl', LC.hl === k);
     panel.classList.toggle('swapsel', LC.swap === k);
     panel.querySelector('[data-life]').textContent = LC.show && LC.show[k] != null ? LC.show[k] : P.life;
@@ -1101,7 +1121,7 @@ function lcUpdate() {
     // as many thumbnails as fit in two rows beside the commander damage map, the last becoming "+N"
     const perRow = Math.max(1, Math.floor(((+panel.firstElementChild.dataset.lw || 300) / 2 - 50) / 42));
     const cap = Math.max(1, perRow * 2 - (P.poison ? 1 : 0));
-    badges += thumbs.length > cap ? thumbs.slice(0, cap - 1).join('') + '<button class="emb more" data-lc="panel" data-k="' + k + '" aria-label="More emblems">+' + (thumbs.length - cap + 1) + '</button>' : thumbs.join('');
+    badges += thumbs.length > cap ? thumbs.slice(0, cap - 1).join('') + '<button class="emb more" data-lc="more" data-k="' + k + '" aria-label="More emblems">+' + (thumbs.length - cap + 1) + '</button>' : thumbs.join('');
     const bEl = panel.querySelector('[data-badges]');
     if (bEl.dataset.h !== badges) { bEl.innerHTML = badges; bEl.dataset.h = badges; } // only redraw on change so taps aren't lost
     panel.classList.toggle('monarch', L.monarch === k);
@@ -1187,11 +1207,17 @@ function lcSheetHtml(k) {
       '<div class="ctrs">' + ctr('The Ring', 'Times tempted', 'ring') + '</div><div style="margin-top:12px"><button class="lbtn acc" data-lc="emback" data-k="' + k + '">Done</button></div>';
   }
   const lay = lcLayout(L.n), view = rotLayout(lay, lcRot(k));
+  // The first screen in Commander: just the commander damage, big. Everything else is under More.
+  if (mode === 'cmd') {
+    return '<h4>' + esc(info.name) + '</h4><span class="label" style="color:#ccc">Commander damage taken (also lowers life)</span>' +
+      '<div class="cmdtable big" style="grid-template-areas:' + view.areas + ';grid-template-rows:' + view.rows + ';grid-template-columns:' + view.cols + '">' +
+      L.seats.map((x, idx) => cmdCellHtml(k, x, lay.pos[idx])).join('') + '</div>' +
+      '<p class="cmdhint">Tap a player to add 1. Hold to open \u2212 / + and fix mistakes.</p>' +
+      '<div class="sheetbtns"><button class="lbtn acc" data-lc="closesheet">Done</button>' +
+      '<button class="lbtn" data-lc="more" data-k="' + k + '">More<small>Counters, tax, emblems, mark as out</small></button></div>';
+  }
   let h = '<h4>' + esc(info.name) + '</h4>';
-  if (isCmd()) h += '<span class="label" style="color:#ccc">Commander damage taken (also lowers life)</span>' +
-    '<div class="cmdtable" style="grid-template-areas:' + view.areas + ';grid-template-rows:' + view.rows + ';grid-template-columns:' + view.cols + '">' +
-    L.seats.map((x, idx) => cmdCellHtml(k, x, lay.pos[idx])).join('') + '</div>' +
-    '<p class="cmdhint">Tap a player to add 1. Hold to open − / + and fix mistakes.</p>';
+  if (isCmd()) h += '<button class="lbtn" data-lc="cmdback" data-k="' + k + '">\u2039 Commander damage</button>';
   h += '<span class="label" style="color:#ccc;margin-top:12px">Counters</span><div class="ctrs">' + ctr('Poison', poisonMax() + ' is lethal', 'poison') + ctr('Rad', '', 'rad') + ctr('Energy', '', 'energy') + ctr('Experience', '', 'exp') + ctr('The Ring', 'Times tempted', 'ring') + '</div>';
   if (isCmd() && (info.c1 || info.c2)) {
     h += '<span class="label" style="color:#ccc;margin-top:12px">Commander tax</span><p class="cmdhint" style="margin:0 0 4px">Times cast from the command zone. Each cast after the first costs 2 more.</p><div class="ctrs">' +
@@ -1338,6 +1364,7 @@ function lcRenderOverlays() {
       '<button class="menuitem" data-lc="rotate">Rotate seats</button>' +
       '<button class="menuitem" data-lc="layout">Change layout</button>' +
       '<button class="menuitem" data-lc="hist">Life history</button>' +
+      (isCmd() ? '<button class="menuitem" data-lc="reloadart">Reload commander art</button>' : '') +
       '<button class="menuitem" data-lc="notes">Notes</button>' +
       '<button class="menuitem" data-lc="editpod">Edit pod and players</button>' +
       '<button class="menuitem" data-lc="reset">Reset life totals</button>' +
@@ -1401,7 +1428,9 @@ function lcUnmount() { if (LC.anims || LC.curAnim) lcAnimClear(); clearInterval(
 function lcAction(act, el) {
   const d = S.draft, L = d.life, k = el.dataset.k;
   switch (act) {
-    case 'panel': if (LC.swap !== null || LC.rotating) return; LC.cmdEdit = null; LC.panel = { k: k, mode: L.p[k].out ? 'out' : 'detail' }; return lcRenderSheets();
+    case 'panel': if (LC.swap !== null || LC.rotating) return; LC.cmdEdit = null; LC.panel = { k: k, mode: L.p[k].out ? 'out' : isCmd() ? 'cmd' : 'detail' }; return lcRenderSheets();
+    case 'more': if (LC.swap !== null || LC.rotating) return; LC.cmdEdit = null; LC.panel = { k: k, mode: 'detail' }; return lcRenderSheets();
+    case 'cmdback': LC.cmdEdit = null; LC.panel = { k: k, mode: 'cmd' }; return lcRenderSheets();
     case 'closesheet': LC.panel = null; LC.cmdEdit = null; lcRenderSheets(); return lcNextPrompt();
     case 'emview': case 'ringview': case 'radview': case 'ctrview':
       if (LC.swap !== null || LC.rotating) return;
@@ -1488,6 +1517,7 @@ function lcAction(act, el) {
     case 'menu': if (k) LC.menuFor = k; LC.menu = 'menu'; return lcRenderOverlays();
     case 'closeov': LC.menu = null; LC.menuFor = null; return lcRenderOverlays();
     case 'hist': LC.menu = 'hist'; return lcRenderOverlays();
+    case 'reloadart': LC.menu = null; LC.menuFor = null; lcRenderOverlays(); return lcReloadArt();
     case 'layout': LC.menu = 'layout'; return lcRenderOverlays();
     case 'rotate': LC.menu = null; LC.panel = null; LC.rotating = true; lcRenderSheets(); lcRenderOverlays(); return lcUpdate();
     case 'rotdone': LC.rotating = false; lcRenderOverlays(); return lcUpdate();

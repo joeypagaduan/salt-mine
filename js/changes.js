@@ -5,6 +5,11 @@ import { APP_VERSION } from './config.js';
 import { hasFeedback } from './help.js';
 
 export const VERSIONS = [
+  { v: '2.0.5', title: 'Commander damage first, a low-life warning and art that works offline', items: [
+    ['Changed', 'In Commander, tapping a player opens their commander damage on its own, big and easy to tap. Counters, tax, monarch and initiative, emblems and Mark as out are under More.'],
+    ['Added', 'A player\u2019s section pulses red when they\u2019re at a quarter of the starting life or less: 10 in Commander, 5 in a 20-life game. It stays still if your device is set to reduce motion.'],
+    ['Added', 'Commander art is saved on your device once it loads, so it still shows when the wifi is spotty or you\u2019re offline.'],
+    ['Added', 'Game menu > Reload commander art, for when a picture didn\u2019t load.']] },
   { v: '2.0.4', title: 'A new PASS button, feedback and fresher Rule 0 checks', items: [
     ['Changed', 'Passing the turn is now a big red PASS button where the players\u2019 sections meet, with the round under it. It turns to face whoever\u2019s turn it is, and its notch points at them.'],
     ['Changed', 'Whose turn it is shows as a white border on that player\u2019s section. Their turn time and the game menu (\u2261) sit at the top of their section, facing them, and the menu opens toward them.'],

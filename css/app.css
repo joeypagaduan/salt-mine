@@ -418,6 +418,12 @@ ul.plain { list-style: none; margin: 0; padding: 0; }
 .lp.justdied .shade { animation: deathflash .45s ease-in-out 0s 3 alternate; }
 @keyframes deathflash { from { background: rgba(110,8,14,.72); } to { background: rgba(235,30,40,.92); } }
 @media (prefers-reduced-motion: reduce) { .lp.justdied .shade { animation: none; } }
+/* 10 life or less (a quarter of the starting life): a red glow that breathes in from the edges */
+.lowpulse { position: absolute; inset: 0; border-radius: 16px; pointer-events: none; opacity: 0; transition: opacity .4s ease;
+  background: radial-gradient(ellipse at center, rgba(215,30,40,0) 35%, rgba(215,30,40,.45) 75%, rgba(235,30,40,.8) 100%); }
+.lp.low .lowpulse { opacity: 1; animation: lowpulse 1.8s ease-in-out infinite; }
+@keyframes lowpulse { 0%, 100% { opacity: .35; } 50% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .lp.low .lowpulse { animation: none; opacity: .7; } }
 .sheetwrap { position: absolute; inset: 0; z-index: 40; }
 .sheetbg { position: absolute; inset: 0; background: rgba(4,6,9,.6); }
 .sheetrot { position: absolute; top: 50%; left: 50%; display: flex; align-items: center; justify-content: center; padding: 5vmin; pointer-events: none; }
@@ -449,6 +455,19 @@ ul.plain { list-style: none; margin: 0; padding: 0; }
 .ce-row b { font-family: "Barlow Condensed", sans-serif; font-size: 28px; min-width: 30px; text-align: center; }
 .ce-done { align-self: center; border: 0; border-radius: 999px; background: #fff; color: #111; font-weight: 700; padding: 4px 14px; font-size: 13px; }
 .cmdhint { font-size: 13px; opacity: .7; margin: 4px 0 0; }
+.cmdtable.big { height: clamp(260px, 58vmin, 560px); gap: 8px; margin-top: 6px; }
+.cmdtable.big .cc-name { font-size: 18px; top: 8px; left: 10px; right: 10px; }
+.cmdtable.big .cc::after { height: 34px; }
+.cmdtable.big .ch-half { padding-top: 24px; }
+.cmdtable.big .ch-half b { font-size: clamp(48px, 11vmin, 84px); }
+.cmdtable.big .ch-half small { font-size: 14px; }
+.cmdtable.big .ce { inset: 32px 6px 6px; gap: 6px; }
+.cmdtable.big .ce-row button { width: 54px; height: 50px; font-size: 28px; }
+.cmdtable.big .ce-row b { font-size: 40px; min-width: 44px; }
+.cmdtable.big .ce-done { font-size: 15px; padding: 7px 18px; }
+.sheetbtns { display: flex; gap: 8px; margin-top: 12px; }
+.sheetbtns .lbtn { margin: 0; flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 17px; }
+.sheetbtns .lbtn small { font-weight: 400; font-size: 12px; opacity: .75; margin-top: 2px; }
 .rotbar { position: fixed; left: 50%; bottom: calc(16px + env(safe-area-inset-bottom, 0)); transform: translateX(-50%); z-index: 95; display: flex; align-items: center; gap: 10px;
   background: rgba(16,19,26,.96); color: #fff; border: 2px solid rgba(255,255,255,.18); border-radius: 999px; padding: 6px; box-shadow: 0 10px 30px rgba(0,0,0,.5); }
 .rotbar > button { width: 58px; height: 58px; border-radius: 50%; border: 0; background: var(--accent-bg, var(--accent)); color: var(--accent-ink); font-size: 30px; }
